@@ -9,6 +9,9 @@ Yiwei Li\*, Zihao Wu\*, Huaqin Zhao, Yifan Zhou, Chao Cao, Dajiang Zhu, Tianming
 
 📄 Paper: [arXiv:2605.23992](https://arxiv.org/abs/2605.23992)
 
+🤗 Weights: [Levi980623/GazeWorld](https://huggingface.co/Levi980623/GazeWorld)
+· 🤗 Data: [Levi980623/GazeWorld-data](https://huggingface.co/datasets/Levi980623/GazeWorld-data)
+
 ---
 
 GazeWorld treats a chest radiograph as a **perceptual world** and the radiologist's
@@ -70,6 +73,30 @@ world-model package; the imports resolve relative to the repo root, so no path e
 conda create -n gazeworld python=3.9 -y && conda activate gazeworld
 pip install -r requirements.txt
 ```
+
+## Pretrained weights
+
+All released checkpoints are on Hugging Face at
+[Levi980623/GazeWorld](https://huggingface.co/Levi980623/GazeWorld):
+
+| File | Contents | Paper |
+|---|---|---|
+| `gazeworld_stage1.pth` | GazeWorld world model after Stage-1 pretraining | Tables 1, 2, 4, 5 |
+| `scanpath/scanpath_chex.pth` | Scanpath decoder + torchxrayvision DenseNet121 backbone | Table 3, Ours (CheX) |
+| `scanpath/scanpath_res.pth` | Scanpath decoder + COCO Mask R-CNN ResNet50 backbone | Table 3, Ours (Res) |
+| `scanpath/scanpath_medclip.pth` | Scanpath decoder + MedCLIP Swin-T (from the V3 checkpoint) | Table 3, Ours (MedCLIP) |
+
+```bash
+huggingface-cli download Levi980623/GazeWorld --local-dir weights
+python scripts/benchmark_v4b.py --stage1_ckpt weights/gazeworld_stage1.pth
+```
+
+The classification results use frozen stage-1 features with a logistic-regression probe fit at
+evaluation time, so there is no separate classification head. For the scanpath models, point the
+checkpoint path in `scanpath/scripts/eval_scanpath_v5*.py` to `weights/scanpath/*.pth`.
+
+The GazeSearch scanpath annotations (without images) are mirrored at
+[Levi980623/GazeWorld-data](https://huggingface.co/datasets/Levi980623/GazeWorld-data).
 
 ## Data & paths
 
